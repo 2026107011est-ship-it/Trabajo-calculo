@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OsitoCálculo 🐻✿ Juego de Matemáticas</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#ffffff; --primary:#ffb3c6; --secondary:#ffd6e7; --accent:#ff85a1;
+    --card:#fff0f5; --text:#5c2d44; --text-light:#c77d99;
+    --btn:#ff85a1; --btn-hover:#ff6b8e; --shadow:rgba(255,133,161,0.25);
+    --correct:#b5ead7; --wrong:#ffb3ba; --proc:#fff7f0;
+    --proc-border:#ffb3c6; --deco1:#ffc8dd; --deco2:#ffafcc;
+    --transition:0.5s ease;
+  }
+  body.level-inicial { --bg:#ffffff; --primary:#ffb3c6; --secondary:#ffd6e7; --accent:#ff85a1; --card:#fff0f5; --text:#5c2d44; --text-light:#c77d99; --btn:#ff85a1; --btn-hover:#ff6b8e; --shadow:rgba(255,133,161,0.25); --proc:#fff0f5; --proc-border:#ffb3c6; --deco1:#ffc8dd; --deco2:#ffafcc; }
+  body.level-primaria { --bg:#fff8f0; --primary:#ffcc99; --secondary:#ffe8cc; --accent:#ff9c4a; --card:#fff4e6; --text:#5c3a1e; --text-light:#c48a4a; --btn:#ffaa55; --btn-hover:#ff8c2a; --shadow:rgba(255,170,85,0.25); --correct:#c8f0c8; --wrong:#ffd0b0; --proc:#fffae6; --proc-border:#ffcc99; --deco1:#ffd9a8; --deco2:#ffcc88; }
+  body.level-secundaria { --bg:#f5f0ff; --primary:#c3aed6; --secondary:#ddd0f0; --accent:#8a63c4; --card:#f0eafb; --text:#2d1b5c; --text-light:#7a5aa0; --btn:#9b72cf; --btn-hover:#7a50b0; --shadow:rgba(138,99,196,0.25); --correct:#c8f0e0; --wrong:#f0c8d0; --proc:#f5f0ff; --proc-border:#c3aed6; --deco1:#d8bef5; --deco2:#c3a0e8; }
+  body.level-universidad { --bg:#0a0a14; --primary:#1a1a2e; --secondary:#16213e; --accent:#e94560; --card:#111128; --text:#e0e0ff; --text-light:#8888cc; --btn:#e94560; --btn-hover:#c73050; --shadow:rgba(233,69,96,0.35); --correct:#1a4a3a; --wrong:#4a1a1a; --proc:#0f0f25; --proc-border:#e94560; --deco1:#1f1f45; --deco2:#2a2a50; }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background-color:var(--bg);min-height:100vh;transition:background-color var(--transition);overflow-x:hidden;position:relative;}
+
+  .deco-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .deco-circle{position:absolute;border-radius:50%;opacity:0.13;animation:floatC 8s ease-in-out infinite;}
+  .deco-circle:nth-child(1){width:200px;height:200px;background:var(--primary);top:-50px;left:-50px;animation-delay:0s;}
+  .deco-circle:nth-child(2){width:130px;height:130px;background:var(--accent);top:55%;right:-35px;animation-delay:2s;}
+  .deco-circle:nth-child(3){width:100px;height:100px;background:var(--secondary);bottom:3%;left:8%;animation-delay:4s;}
+  .deco-circle:nth-child(4){width:70px;height:70px;background:var(--primary);top:28%;left:4%;animation-delay:1s;}
+  .deco-circle:nth-child(5){width:160px;height:160px;background:var(--deco2);bottom:-50px;right:8%;animation-delay:3s;}
+  @keyframes floatC{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-18px) scale(1.04);}}
+
+  .particle{position:fixed;font-size:20px;pointer-events:none;animation:pFly 1.5s ease-out forwards;z-index:999;}
+  @keyframes pFly{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-130px) scale(0.2);}}
+
+  .container{max-width:780px;margin:0 auto;padding:20px;position:relative;z-index:1;}
+
+  /* ── HEADER ── */
+  .header{text-align:center;padding:22px 0 14px;}
+  .header h1{font-family:'Fredoka One',cursive;font-size:2.7rem;color:var(--accent);text-shadow:3px 3px 0 var(--primary);transition:color var(--transition),text-shadow var(--transition);letter-spacing:1px;}
+  .header .subtitle{font-size:0.95rem;color:var(--text-light);margin-top:5px;transition:color var(--transition);}
+
+  /* ── LEVEL TABS ── */
+  .level-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0;}
+  .level-btn{font-family:'Fredoka One',cursive;font-size:0.95rem;padding:10px 20px;border:3px solid transparent;border-radius:50px;cursor:pointer;transition:all 0.3s;}
+  .level-btn[data-level="inicial"]{background:#ffb3c6;color:#5c2d44;border-color:#ff85a1;}
+  .level-btn[data-level="primaria"]{background:#ffcc99;color:#5c3a1e;border-color:#ff9c4a;}
+  .level-btn[data-level="secundaria"]{background:#c3aed6;color:#2d1b5c;border-color:#8a63c4;}
+  .level-btn[data-level="universidad"]{background:#1a1a2e;color:#e0e0ff;border-color:#e94560;}
+  .level-btn.active{transform:scale(1.1);box-shadow:0 6px 20px var(--shadow);}
+  .level-btn:hover{transform:scale(1.07);}
+
+  /* ── STATS ── */
+  .stats-bar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:20px;padding:12px 22px;margin-bottom:18px;box-shadow:0 4px 16px var(--shadow);transition:background var(--transition),box-shadow var(--transition);}
+  .stat-label{font-size:0.72rem;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;transition:color var(--transition);}
+  .stat-value{font-family:'Fredoka One',cursive;font-size:1.55rem;color:var(--accent);transition:color var(--transition);}
+  .stars-display{font-size:1.25rem;color:var(--accent);}
+
+  /* ── BEAR ── */
+  .bear-wrapper{display:flex;flex-direction:column;align-items:center;margin:8px 0 18px;}
+  .bear{font-size:5rem;animation:bearBounce 2s ease-in-out infinite;filter:drop-shadow(0 6px 12px var(--shadow));line-height:1;transition:filter var(--transition);}
+  @keyframes bearBounce{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-12px) rotate(3deg);}}
+  .bear.celebrating{animation:bearParty 0.55s ease infinite;}
+  @keyframes bearParty{0%,100%{transform:scale(1) rotate(-6deg);}50%{transform:scale(1.22) rotate(6deg);}}
+  .bear.thinking{animation:bearThink 1.4s ease infinite;}
+  @keyframes bearThink{0%,100%{transform:rotate(-5deg) scale(0.95);}50%{transform:rotate(5deg) scale(1.05);}}
+  .bear-bubble{background:var(--card);border:3px solid var(--primary);border-radius:20px;padding:10px 18px;font-size:0.9rem;color:var(--text);text-align:center;max-width:330px;position:relative;box-shadow:0 4px 12px var(--shadow);transition:all var(--transition);margin-top:7px;font-weight:700;animation:bubPop 0.3s ease;}
+  @keyframes bubPop{from{transform:scale(0.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .bear-bubble::before{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--primary);}
+
+  /* ── GAME CARD ── */
+  .game-card{background:var(--card);border-radius:28px;padding:30px 34px;box-shadow:0 8px 32px var(--shadow);transition:all var(--transition);position:relative;overflow:hidden;}
+  .game-card::before{content:'';position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;border-radius:29px;background:linear-gradient(135deg,var(--primary),var(--accent),var(--primary));z-index:-1;opacity:0.45;transition:opacity var(--transition);}
+
+  .level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:white;font-family:'Fredoka One',cursive;font-size:0.88rem;padding:5px 15px;border-radius:50px;margin-bottom:10px;}
+  .question-label{font-size:0.82rem;color:var(--text-light);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;transition:color var(--transition);}
+
+  .progress-wrap{background:var(--secondary);border-radius:50px;height:10px;margin:10px 0 4px;overflow:hidden;transition:background var(--transition);}
+  .progress-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width 0.5s ease;}
+  .progress-label{font-size:0.78rem;color:var(--text-light);text-align:right;margin-bottom:14px;transition:color var(--transition);}
+
+  .timer-bar-wrap{background:var(--secondary);border-radius:50px;height:6px;margin-bottom:12px;overflow:hidden;transition:background var(--transition);}
+  .timer-bar-fill{height:100%;border-radius:50px;background:var(--accent);transition:background var(--transition);}
+
+  .question-text{font-family:'Fredoka One',cursive;font-size:1.85rem;color:var(--text);margin-bottom:24px;line-height:1.35;white-space:pre-line;transition:color var(--transition);}
+
+  /* ── OPTIONS ── */
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:18px;}
+  .option-btn{font-family:'Nunito',sans-serif;font-size:1.08rem;font-weight:800;padding:15px 12px;border:3px solid var(--primary);border-radius:18px;background:var(--bg);color:var(--text);cursor:pointer;transition:all 0.22s;position:relative;overflow:hidden;}
+  .option-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 18px var(--shadow);background:var(--secondary);}
+  .option-btn.correct{background:var(--correct)!important;border-color:#4caf7a;color:var(--text);animation:bounceIn 0.4s;}
+  .option-btn.wrong{background:var(--wrong)!important;border-color:#e07070;animation:shake 0.4s;}
+  .option-btn:disabled{cursor:not-allowed;transform:none;}
+  @keyframes bounceIn{0%{transform:scale(0.88);}55%{transform:scale(1.1);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-9px);}75%{transform:translateX(9px);}}
+
+  /* ── FEEDBACK ── */
+  .feedback{text-align:center;font-family:'Fredoka One',cursive;font-size:1.3rem;padding:10px 14px;border-radius:16px;margin-top:10px;display:none;animation:fadeSlide 0.35s ease;}
+  .feedback.show-correct{display:block;color:#1a6640;background:var(--correct);}
+  .feedback.show-wrong{display:block;color:#c0392b;background:var(--wrong);}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ── PROCEDURE BOX ── */
+  .proc-box{background:var(--proc);border:2.5px solid var(--proc-border);border-radius:20px;padding:18px 20px;margin-top:16px;display:none;animation:fadeSlide 0.4s ease;}
+  .proc-box.visible{display:block;}
+  .proc-title{font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .proc-steps{font-size:0.92rem;color:var(--text);line-height:1.75;white-space:pre-line;transition:color var(--transition);}
+  .proc-steps .step{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;}
+  .step-num{background:var(--accent);color:white;font-family:'Fredoka One',cursive;font-size:0.8rem;min-width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+
+  /* ── NEXT BTN ── */
+  .next-btn{display:none;width:100%;font-family:'Fredoka One',cursive;font-size:1.15rem;padding:15px;background:linear-gradient(135deg,var(--btn),var(--btn-hover));color:white;border:none;border-radius:20px;cursor:pointer;margin-top:16px;transition:all 0.2s;box-shadow:0 6px 20px var(--shadow);}
+  .next-btn.visible{display:block;}
+  .next-btn:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow);}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(5px);}
+  .modal-overlay.visible{display:flex;}
+  .modal-box{background:var(--card);border-radius:30px;padding:38px 34px;text-align:center;max-width:390px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:modalPop 0.45s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes modalPop{from{transform:scale(0.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal-bear{font-size:5rem;animation:bearParty 0.6s ease infinite;}
+  .modal-title{font-family:'Fredoka One',cursive;font-size:2rem;color:var(--accent);margin:10px 0 6px;}
+  .modal-score{font-family:'Fredoka One',cursive;font-size:2.4rem;color:var(--text);margin:8px 0;}
+  .modal-desc{color:var(--text-light);margin-bottom:18px;font-size:0.93rem;line-height:1.5;}
+  .modal-btn{font-family:'Fredoka One',cursive;font-size:1.05rem;padding:13px 30px;background:var(--btn);color:white;border:none;border-radius:50px;cursor:pointer;margin:5px;transition:all 0.2s;}
+  .modal-btn:hover{background:var(--btn-hover);transform:scale(1.06);}
+  .modal-btn.secondary{background:var(--text-light);}
+
+  /* UNIV GLOW */
+  body.level-universidad .header h1{text-shadow:0 0 18px #e94560,0 0 40px #e9456088;}
+  body.level-universidad .bear{filter:drop-shadow(0 0 10px #e94560) drop-shadow(0 6px 12px rgba(233,69,96,0.4));}
+  body.level-universidad .option-btn{border-color:#2a2a50;}
+  body.level-universidad .game-card::before{background:linear-gradient(135deg,#e94560,#7b2fe5,#e94560);}
+  body.level-universidad .step-num{background:#e94560;}
+
+  @media(max-width:480px){
+    .header h1{font-size:2rem;}
+    .options-grid{grid-template-columns:1fr;}
+    .question-text{font-size:1.45rem;}
+    .game-card{padding:22px 18px;}
+  }
+</style>
+</head>
+<body class="level-inicial">
+
+<div class="deco-bg">
+  <div class="deco-circle"></div><div class="deco-circle"></div>
+  <div class="deco-circle"></div><div class="deco-circle"></div>
+  <div class="deco-circle"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-bear" id="modal-bear">🐻</div>
+    <div class="modal-title" id="modal-title">¡Increíble!</div>
+    <div class="modal-score" id="modal-score"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <button class="modal-btn" onclick="restartSameLevel()">🔄 Jugar de nuevo</button>
+    <button class="modal-btn secondary" onclick="closeModal()">🌸 Cambiar nivel</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <h1 id="main-title">OsitoCálculo 🐻🔢</h1>
+    <p class="subtitle" id="main-sub">¡Matemáticas kawaii para mentes brillantes! ✿</p>
+  </div>
+
+  <!-- LEVEL TABS -->
+  <div class="level-bar">
+    <button class="level-btn active" data-level="inicial" onclick="changeLevel('inicial')">🌸 Inicial</button>
+    <button class="level-btn" data-level="primaria" onclick="changeLevel('primaria')">🌟 Primaria</button>
+    <button class="level-btn" data-level="secundaria" onclick="changeLevel('secundaria')">💜 Secundaria</button>
+    <button class="level-btn" data-level="universidad" onclick="changeLevel('universidad')">🔥 Universidad</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div><div class="stat-label">Puntos</div><div class="stat-value" id="score-display">0</div></div>
+    <div><div class="stat-label">Racha</div><div class="stat-value" id="streak-display">0🔥</div></div>
+    <div><div class="stat-label">Estrellas</div><div class="stars-display" id="stars-display">☆☆☆☆☆</div></div>
+  </div>
+
+  <!-- BEAR -->
+  <div class="bear-wrapper">
+    <div class="bear" id="bear">🐻</div>
+    <div class="bear-bubble" id="bear-bubble">¡Hola! ¡Vamos a calcular juntos! ✿</div>
+  </div>
+
+  <!-- GAME CARD -->
+  <div class="game-card">
+    <div class="level-badge" id="level-badge">🌸 Nivel Inicial</div>
+    <div class="question-label">Pregunta <span id="q-num">1</span> de 10</div>
+
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+    <div class="progress-label" id="progress-label">1 / 10</div>
+    <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timer-bar" style="width:100%"></div></div>
+
+    <div class="question-text" id="question-text">Cargando...</div>
+
+    <div class="options-grid" id="options-container"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <!-- PROCEDURE BOX -->
+    <div class="proc-box" id="proc-box">
+      <div class="proc-title" id="proc-title">🐻 ¡Así se resuelve!</div>
+      <div class="proc-steps" id="proc-steps"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente pregunta →</button>
+  </div>
+  <div style="height:40px"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// BEAR DATA
+// ═══════════════════════════════════════════
+const BEAR_EMOJIS = { inicial:'🐻', primaria:'🐨', secundaria:'🐻‍❄️', universidad:'🐻' };
+const TITLES = {
+  inicial:    ['OsitoCálculo 🐻🔢', '¡Suma con el osito! 🌸'],
+  primaria:   ['OsitoMath 🐨✖️', '¡El osito te enseña! 🌟'],
+  secundaria: ['OsitoÁlgebra 🐻‍❄️📐', '¡Ecuaciones kawaii! 💜'],
+  universidad:['OsitoEinstein 🐻🔥', '¡Nivel experto activado! ⚡']
+};
+
+const BEAR_MSGS = {
+  inicial: {
+    intro: ['¡Tú puedes lograrlo! 💕','¡A jugar con números! 🌸','¡Eres muy inteligente! 🎀'],
+    correct: ['¡YAAAY! ¡Lo hiciste! 🎉','¡Eres una estrella! ⭐','¡Súper bien! 🌸','¡Sabías! 💕'],
+    wrong: ['¡No pasa nada! ¡Aprende! 💪','¡Mira cómo se hace! 🌸','¡La próxima lo tienes! 💕'],
+    hint: ['¡Mira la pista! ✨','¡Te explico! 🐻']
+  },
+  primaria: {
+    intro: ['¡Vamos a calcular! 🌟','¡Eres brillante! ⭐','¡Tú puedes! 💫'],
+    correct: ['¡Correcto! ¡Genial! 🌟','¡Matemático pro! ⭐','¡Excelente mente! 💫'],
+    wrong: ['¡Casi! Mira el proceso 🌟','¡Aprende con el osito! ⭐','¡Sigue intentando! 💫'],
+    hint: ['¡Fórmula importante! 🌟','¡Recuerda esto! ⭐']
+  },
+  secundaria: {
+    intro: ['¡Tu mente es poderosa! 💜','¡Vamos al siguiente nivel! 🔮','¡Ecuaciones kawaii! ✨'],
+    correct: ['¡Brillante! 💜','¡Mente matemática! 🔮','¡Sobresaliente! ✨'],
+    wrong: ['¡Revisa el proceso! 💜','¡Aprende el método! 🔮','¡Tú puedes más! ✨'],
+    hint: ['¡Método algebraico! 🔮','¡Fórmula clave! 💜']
+  },
+  universidad: {
+    intro: ['Nivel experto. Demuéstralo. 🔥','Matemáticas sin límites. ⚡','Activa tu mente. 🖤'],
+    correct: ['¡Correcto! Mente brillante. 🔥','¡Dominas esto! ⚡','¡Impecable! 🖤'],
+    wrong: ['Revisa el razonamiento. 🔥','Analiza el procedimiento. ⚡','Aprende el método. 🖤'],
+    hint: ['Teorema aplicado: 🔥','Fórmula exacta: ⚡']
+  }
+};
+
+// ═══════════════════════════════════════════
+// QUESTION GENERATORS — cada pregunta tiene:
+// q: texto, ans: respuesta, steps: array de pasos explicados
+// ═══════════════════════════════════════════
+function genInicial() {
+  const r = () => Math.floor(Math.random()*9)+1;
+  const types = [
+    () => { const a=r(),b=r(); return { q:`¿Cuánto es  ${a} + ${b} ?`, ans:a+b, steps:[`Tenemos los números ${a} y ${b}`,`Los sumamos: ${a} + ${b}`,`Contamos todos juntos → ${a+b}`,`✅ Resultado: ${a+b}`] }; },
+    () => { const b=r(),a=b+r(); return { q:`¿Cuánto es  ${a} - ${b} ?`, ans:a-b, steps:[`Tenemos ${a} y quitamos ${b}`,`Restamos: ${a} - ${b}`,`Contamos lo que queda → ${a-b}`,`✅ Resultado: ${a-b}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2,b=Math.floor(Math.random()*4)+2; return { q:`¿Cuánto es  ${a} × ${b} ?`, ans:a*b, steps:[`Multiplicar es sumar ${a} veces el número ${b}`,`${b} + ${b} + ... (${a} veces) = ${a*b}`,`También: ${a} grupos de ${b} = ${a*b}`,`✅ Resultado: ${a*b}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2; return { q:`¿Cuánto es el doble de ${a}?`, ans:a*2, steps:[`Doble significa × 2`,`${a} × 2 = ${a} + ${a}`,`= ${a*2}`,`✅ Resultado: ${a*2}`] }; },
+    () => { const a=r(),b=r(); return { q:`¿Cuál número es mayor?\n  ${a}  ó  ${a+b}`, ans:a+b, steps:[`Comparamos ${a} y ${a+b}`,`${a+b} tiene más unidades que ${a}`,`Mayor = el que está más a la derecha en la recta numérica`,`✅ El mayor es: ${a+b}`] }; }
+  ];
+  return types[Math.floor(Math.random()*types.length)]();
+}
+
+function genPrimaria() {
+  const types = [
+    () => { const a=Math.floor(Math.random()*80)+20,b=Math.floor(Math.random()*80)+20; return { q:`${a} + ${b} = ?`, ans:a+b, steps:[`Sumamos decenas: ${Math.floor(a/10)}0 + ${Math.floor(b/10)}0 = ${Math.floor(a/10)*10+Math.floor(b/10)*10}`,`Sumamos unidades: ${a%10} + ${b%10} = ${a%10+b%10}`,`Combinamos: ${Math.floor(a/10)*10+Math.floor(b/10)*10} + ${a%10+b%10} = ${a+b}`,`✅ Resultado: ${a+b}`] }; },
+    () => { const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2; return { q:`${a} × ${b} = ?`, ans:a*b, steps:[`Usamos la tabla del ${a}`,`${a} × 1=${a}, ${a} × 2=${a*2}, ..., ${a} × ${b}=?`,`Sumando ${a} un total de ${b} veces = ${a*b}`,`✅ Resultado: ${a*b}`] }; },
+    () => { const b=Math.floor(Math.random()*7)+2,res=b*(Math.floor(Math.random()*5)+2); return { q:`${res} ÷ ${b} = ?`, ans:res/b, steps:[`Dividir es repartir en partes iguales`,`¿Cuántas veces cabe ${b} en ${res}?`,`${b} × ${res/b} = ${res} ✓`,`✅ Resultado: ${res/b}`] }; },
+    () => { const p=Math.floor(Math.random()*8)+3,q=Math.floor(Math.random()*6)+2; return { q:`Perímetro de un rectángulo\nde lados ${p} y ${q}:`, ans:2*(p+q), steps:[`Fórmula: P = 2 × (largo + ancho)`,`P = 2 × (${p} + ${q})`,`P = 2 × ${p+q}`,`✅ P = ${2*(p+q)}`] }; },
+    () => { const a=Math.floor(Math.random()*8)+2; return { q:`¿Cuánto es ${a}² ?`, ans:a*a, steps:[`${a}² significa ${a} × ${a}`,`= ${a} grupos de ${a}`,`= ${a*a}`,`✅ Resultado: ${a*a}`] }; },
+    () => { const a=Math.floor(Math.random()*9)+2,b=Math.floor(Math.random()*9)+2; return { q:`MCM de ${a} y ${b} = ?`, ans:lcm(a,b), steps:[`MCM = Mínimo Común Múltiplo`,`Múltiplos de ${a}: ${a}, ${a*2}, ${a*3}...`,`Múltiplos de ${b}: ${b}, ${b*2}, ${b*3}...`,`El menor en común = ${lcm(a,b)}`,`✅ Resultado: ${lcm(a,b)}`] }; }
+  ];
+  return types[Math.floor(Math.random()*types.length)]();
+}
+
+function genSecundaria() {
+  const types = [
+    () => { const a=Math.floor(Math.random()*6)+2,sol=Math.floor(Math.random()*8)+1,b=Math.floor(Math.random()*10)+1; const c=a*sol+b; return { q:`Resuelve la ecuación:\n${a}x + ${b} = ${c}`, ans:sol, steps:[`Pasamos ${b} al otro lado restando`,`${a}x = ${c} - ${b} = ${c-b}`,`Dividimos ambos lados entre ${a}`,`x = ${c-b} / ${a} = ${sol}`,`✅ x = ${sol}`] }; },
+    () => { const b=Math.floor(Math.random()*8)+3,h=Math.floor(Math.random()*8)+3; return { q:`Área de un triángulo\nbase=${b}, altura=${h}:`, ans:(b*h)/2, steps:[`Fórmula: A = (base × altura) / 2`,`A = (${b} × ${h}) / 2`,`A = ${b*h} / 2`,`✅ A = ${(b*h)/2}`] }; },
+    () => { const r=Math.floor(Math.random()*6)+2; const res=Math.round(3.14*r*r*10)/10; return { q:`Área de un círculo con r = ${r}\n(usa π ≈ 3.14)`, ans:res, steps:[`Fórmula: A = π × r²`,`A = 3.14 × ${r}²`,`A = 3.14 × ${r*r}`,`✅ A ≈ ${res}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2,b=Math.floor(Math.random()*5)+2; return { q:`Factoriza y simplifica:\n(${a+b})² - ${a*a} = ?`, ans:(a+b)*(a+b)-a*a, steps:[`Expandimos: (${a+b})² = ${(a+b)*(a+b)}`,`Restamos: ${(a+b)*(a+b)} - ${a*a}`,`= ${(a+b)*(a+b)-a*a}`,`✅ Resultado: ${(a+b)*(a+b)-a*a}`] }; },
+    () => { const n=Math.floor(Math.random()*7)+3; const res=Math.floor(Math.sqrt(n*n)); return { q:`¿Cuánto es √${n*n} ?`, ans:res, steps:[`Buscamos qué número × sí mismo = ${n*n}`,`${n} × ${n} = ${n*n} ✓`,`√${n*n} = ${n}`,`✅ Resultado: ${n}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2; return { q:`Pendiente de la recta:\ny = ${a}x + 5\n¿Cuánto vale m (pendiente)?`, ans:a, steps:[`Forma punto-pendiente: y = mx + b`,`m = pendiente, b = intercepto en y`,`En y = ${a}x + 5 → m = ${a}`,`✅ Pendiente m = ${a}`] }; }
+  ];
+  return types[Math.floor(Math.random()*types.length)]();
+}
+
+function genUniversidad() {
+  const types = [
+    () => { const n=Math.floor(Math.random()*4)+2; return { q:`Derivada de f(x) = x^${n+1}\nEvalúa f'(2):`, ans:(n+1)*Math.pow(2,n), steps:[`Regla de la potencia: d/dx[xⁿ] = n·xⁿ⁻¹`,`f'(x) = ${n+1}·x^${n}`,`Evaluamos en x=2:`,`f'(2) = ${n+1} × 2^${n} = ${n+1} × ${Math.pow(2,n)}`,`✅ f'(2) = ${(n+1)*Math.pow(2,n)}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2,b=Math.floor(Math.random()*3)+2; return { q:`∫ ${a}x^${b} dx = C·x^${b+1}/(${b+1}) + C\n¿Cuál es el coeficiente C?`, ans:a, steps:[`Regla de integración: ∫axⁿdx = a·xⁿ⁺¹/(n+1) + C`,`∫ ${a}x^${b} dx`,`= ${a}·x^${b+1} / ${b+1} + C`,`El coeficiente que acompaña es: ${a}`,`✅ C = ${a}`] }; },
+    () => { const n=Math.floor(Math.random()*4)+4,r=Math.floor(Math.random()*3)+1; const res=Math.round(factorial(n)/(factorial(r)*factorial(n-r))); return { q:`Combinatoria:\nC(${n}, ${r}) = ${n}! / (${r}! × ${n-r}!) = ?`, ans:res, steps:[`C(n,r) = n! / (r! × (n-r)!)`,`C(${n},${r}) = ${n}! / (${r}! × ${n-r}!)`,`= ${factorial(n)} / (${factorial(r)} × ${factorial(n-r)})`,`= ${factorial(n)} / ${factorial(r)*factorial(n-r)}`,`✅ C(${n},${r}) = ${res}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2; return { q:`Límite:\nlím(x→${a})  (x² - ${a*a}) / (x - ${a}) = ?`, ans:2*a, steps:[`Factorizamos el numerador: x² - a² = (x-a)(x+a)`,`= (x - ${a})(x + ${a}) / (x - ${a})`,`Cancelamos (x - ${a}):`,`= lím(x→${a}) (x + ${a}) = ${a} + ${a}`,`✅ Límite = ${2*a}`] }; },
+    () => { const a=Math.floor(Math.random()*4)+2,b=Math.floor(Math.random()*4)+2; return { q:`Logaritmo:\nlog_${a}( ${a}^${b} ) = ?`, ans:b, steps:[`Propiedad: log_a(aⁿ) = n`,`log_${a}(${a}^${b})`,`La base y el argumento tienen la misma base ${a}`,`Se simplifica directo = ${b}`,`✅ Resultado: ${b}`] }; },
+    () => { const a=Math.floor(Math.random()*5)+2; return { q:`Serie geométrica infinita:\na₁ = ${a}, r = 1/2\nS = a₁/(1-r) = ?`, ans:2*a, steps:[`Fórmula: S∞ = a₁ / (1 - r)`,`S = ${a} / (1 - 1/2)`,`S = ${a} / 0.5`,`S = ${a} × 2`,`✅ S = ${2*a}`] }; },
+    () => { const a=Math.floor(Math.random()*4)+2,b=Math.floor(Math.random()*4)+2; return { q:`Regla de Bayes simplificada:\nP(A)=${a/10}, P(B|A)=${b/10}\nP(A∩B) = P(A)×P(B|A) = ?`, ans:Math.round(a*b)/100, steps:[`Regla: P(A∩B) = P(A) × P(B|A)`,`P(A) = ${a/10}`,`P(B|A) = ${b/10}`,`P(A∩B) = ${a/10} × ${b/10} = ${Math.round(a*b)/100}`,`✅ Resultado: ${Math.round(a*b)/100}`] }; }
+  ];
+  return types[Math.floor(Math.random()*types.length)]();
+}
+
+function factorial(n){ return n<=1?1:n*factorial(n-1); }
+function gcd(a,b){ return b===0?a:gcd(b,a%b); }
+function lcm(a,b){ return (a*b)/gcd(a,b); }
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let state = { level:'inicial', score:0, streak:0, stars:0, qNum:1, totalQ:10, current:null, answered:false, hintTimer:null };
+
+function genQuestion(){ return ({ inicial:genInicial, primaria:genPrimaria, secundaria:genSecundaria, universidad:genUniversidad })[state.level](); }
+
+function wrongOptions(correct){
+  const opts = new Set([correct]);
+  let tries=0;
+  while(opts.size<4 && tries<200){
+    let delta = Math.floor(Math.random()*14)-7;
+    if(delta===0) delta=1;
+    // for small numbers (inicial) keep positive
+    let w = Number((correct+delta).toFixed(2));
+    if(w!==correct && (w>0 || state.level!=='inicial')) opts.add(w);
+    tries++;
+  }
+  return Array.from(opts).sort((a,b)=>a-b);
+}
+function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderQuestion(){
+  state.current = genQuestion();
+  state.answered = false;
+
+  document.getElementById('question-text').textContent = state.current.q;
+  document.getElementById('q-num').textContent = state.qNum;
+  document.getElementById('progress-label').textContent = `${state.qNum} / ${state.totalQ}`;
+  document.getElementById('progress-fill').style.width = `${(state.qNum/state.totalQ)*100}%`;
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback'; fb.textContent = '';
+
+  document.getElementById('proc-box').classList.remove('visible');
+  document.getElementById('next-btn').classList.remove('visible');
+
+  // Options — always 4 choices (including universidad)
+  const opts = shuffle(wrongOptions(state.current.ans));
+  const cont = document.getElementById('options-container');
+  cont.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt, btn);
+    cont.appendChild(btn);
+  });
+
+  setBearMsg('intro'); setBear('normal');
+  clearHintTimer(); startHintTimer();
+}
+
+function startHintTimer(){
+  const bar = document.getElementById('timer-bar');
+  bar.style.transition='none'; bar.style.width='100%';
+  void bar.offsetWidth;
+  const secs = state.level==='universidad'?22:16;
+  bar.style.transition=`width ${secs}s linear`; bar.style.width='0%';
+  state.hintTimer = setTimeout(()=>{ if(!state.answered) showProcedure('hint'); }, secs*1000);
+}
+function clearHintTimer(){ if(state.hintTimer) clearTimeout(state.hintTimer); state.hintTimer=null; }
+
+function showProcedure(mode){
+  const box = document.getElementById('proc-box');
+  const title = document.getElementById('proc-title');
+  const steps = document.getElementById('proc-steps');
+
+  if(mode==='hint'){
+    title.textContent = BEAR_MSGS[state.level].hint[0];
+    setBearMsg('hint'); setBear('thinking');
+  } else if(mode==='correct'){
+    const titles=['🐻 ¡Así se resuelve! 🌸','🌟 Procedimiento completo:','💜 Solución paso a paso:','🔥 Demostración:'];
+    const lvls={inicial:0,primaria:1,secundaria:2,universidad:3};
+    title.textContent = titles[lvls[state.level]];
+  } else {
+    const titles=['🐻 ¡Aprende cómo se hace!','🌟 Así era la solución:','💜 Analiza el procedimiento:','🔥 Método correcto:'];
+    const lvls={inicial:0,primaria:1,secundaria:2,universidad:3};
+    title.textContent = titles[lvls[state.level]];
+  }
+
+  steps.innerHTML = '';
+  state.current.steps.forEach((s,i)=>{
+    const div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML = `<span class="step-num">${i+1}</span><span>${s}</span>`;
+    steps.appendChild(div);
+  });
+  box.classList.add('visible');
+}
+
+function checkAnswer(val, btn){
+  if(state.answered) return;
+  state.answered = true;
+  clearHintTimer();
+
+  const correct = Math.abs(parseFloat(val) - parseFloat(state.current.ans)) < 0.01;
+
+  document.querySelectorAll('.option-btn').forEach(b=>{
+    b.disabled = true;
+    if(Math.abs(parseFloat(b.textContent) - parseFloat(state.current.ans))<0.01) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('feedback');
+
+  if(correct){
+    btn.classList.add('correct');
+    state.score += 10; state.streak++;
+    if(state.streak%3===0) state.stars = Math.min(5, state.stars+1);
+    fb.textContent = '✓ ¡Correcto! 🎉'; fb.className='feedback show-correct';
+    setBearMsg('correct'); setBear('celebrating'); spawnParticles();
+    showProcedure('correct');
+  } else {
+    btn.classList.add('wrong');
+    state.streak = 0;
+    fb.textContent = `✗ Era ${state.current.ans} — ¡Mira cómo se hace!`; fb.className='feedback show-wrong';
+    setBearMsg('wrong'); setBear('thinking');
+    showProcedure('wrong');
+  }
+
+  updateStats();
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function nextQuestion(){
+  if(state.qNum>=state.totalQ){ showModal(); return; }
+  state.qNum++;
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════
+// BEAR
+// ═══════════════════════════════════════════
+function setBear(mood){
+  const el = document.getElementById('bear');
+  el.textContent = BEAR_EMOJIS[state.level];
+  el.className = 'bear'+(mood==='celebrating'?' celebrating':mood==='thinking'?' thinking':'');
+}
+function setBearMsg(type){
+  const msgs=BEAR_MSGS[state.level][type];
+  const el=document.getElementById('bear-bubble');
+  el.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  el.style.animation='none'; void el.offsetWidth; el.style.animation='bubPop 0.3s ease';
+}
+
+// ═══════════════════════════════════════════
+// STATS + LEVEL
+// ═══════════════════════════════════════════
+function updateStats(){
+  document.getElementById('score-display').textContent=state.score;
+  document.getElementById('streak-display').textContent=state.streak+'🔥';
+  document.getElementById('stars-display').textContent='★'.repeat(state.stars)+'☆'.repeat(5-state.stars);
+}
+
+function changeLevel(level){
+  state.level=level; state.qNum=1;
+  document.body.className='level-'+level;
+  document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===level));
+  const badges={inicial:'🌸 Nivel Inicial',primaria:'🌟 Nivel Primaria',secundaria:'💜 Nivel Secundaria',universidad:'🔥 Nivel Universidad'};
+  document.getElementById('level-badge').textContent=badges[level];
+  const t=TITLES[level];
+  document.getElementById('main-title').textContent=t[0];
+  document.getElementById('main-sub').textContent=t[1];
+  setBear('normal'); renderQuestion();
+}
+
+// ═══════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════
+function spawnParticles(){
+  const e=state.level==='universidad'?['🔥','⚡','💥','✨']:['🌸','⭐','💕','✨','🎀','💫'];
+  for(let i=0;i<7;i++){
+    const p=document.createElement('div');
+    p.className='particle'; p.textContent=e[Math.floor(Math.random()*e.length)];
+    p.style.left=Math.random()*80+10+'%'; p.style.top=Math.random()*60+20+'%';
+    p.style.fontSize=Math.random()*14+14+'px'; p.style.animationDelay=Math.random()*0.3+'s';
+    document.body.appendChild(p); setTimeout(()=>p.remove(),1900);
+  }
+}
+
+// ═══════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════
+function showModal(){
+  document.getElementById('modal-bear').textContent=BEAR_EMOJIS[state.level];
+  const titles={inicial:'¡Lo lograste! 🌸',primaria:'¡Excelente! 🌟',secundaria:'¡Brillante! 💜',universidad:'¡Maestro/a! 🔥'};
+  document.getElementById('modal-title').textContent=titles[state.level];
+  document.getElementById('modal-score').textContent=`${state.score} pts · ${'★'.repeat(state.stars)}`;
+  document.getElementById('modal-desc').textContent=`Completaste las ${state.totalQ} preguntas. Racha final: ${state.streak} seguidas. ¡Tú puedes siempre! 🐻`;
+  document.getElementById('modal').classList.add('visible');
+}
+function restartSameLevel(){
+  document.getElementById('modal').classList.remove('visible');
+  state.qNum=1; state.score=0; state.streak=0; state.stars=0;
+  updateStats(); renderQuestion();
+}
+function closeModal(){ document.getElementById('modal').classList.remove('visible'); state.qNum=1; renderQuestion(); }
+
+window.addEventListener('load',()=>changeLevel('inicial'));
+</script>
+</body>
+</html>
